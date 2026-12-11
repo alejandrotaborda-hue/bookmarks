@@ -91,3 +91,22 @@ describe("matchesSearch (D26: the server's search rules)", () => {
     expect(matchesSearch(bm("Résumé", url), "é")).toBe(true);
   });
 });
+
+describe("regression", () => {
+  it("F1 / D21: matches a term that appears only in the url fragment", () => {
+    expect(matchesSearch(bm("t", "https://x.com/page#frag"), "frag")).toBe(true);
+  });
+
+  it("F1 / D21: matches a term that spans the `#` of the url", () => {
+    expect(matchesSearch(bm("t", "https://x.com/page#frag"), "page#frag")).toBe(true);
+  });
+
+  it("F1 / D21: matches a bare `#` against the full url as stored", () => {
+    expect(matchesSearch(bm("t", "https://x.com/page#frag"), "#")).toBe(true);
+  });
+
+  it("F1 / D21: a url without `#` is matched unchanged", () => {
+    expect(matchesSearch(bm("t", "https://x.com/page"), "x.com/page")).toBe(true);
+    expect(matchesSearch(bm("t", "https://x.com/page"), "frag")).toBe(false);
+  });
+});
